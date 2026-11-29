@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fantasy/features/bootstrap/data/models/bootstrap_model.dart';
 import 'package:fantasy/features/bootstrap/data/models/player_model.dart';
-import 'package:fantasy/features/live/data/models/element_live_model.dart';
 import 'package:fantasy/features/picks/data/models/gameweek_picks_model.dart';
+import 'package:fantasy/features/picks/data/models/player_event_stats.dart';
 import 'package:fantasy/features/picks/presentation/widgets/player_details_bottom_sheet.dart';
 import 'package:fantasy/core/theme/app_theme_colors.dart';
 import 'package:flutter/material.dart';
@@ -12,8 +12,10 @@ class PlayerPitchIcon extends StatelessWidget {
   final TeamPick pick;
   final bool isBench;
   final int? benchNumber;
-  final LiveGWModel? liveData;
   final BootstrapModel? bootstrap;
+  final Map<int, PlayerEventStats> playerStats;
+  final int gameweek;
+  final int? currentGameweek;
 
   const PlayerPitchIcon({
     super.key,
@@ -21,8 +23,10 @@ class PlayerPitchIcon extends StatelessWidget {
     required this.pick,
     this.isBench = false,
     this.benchNumber,
-    this.liveData,
     this.bootstrap,
+    required this.playerStats,
+    required this.gameweek,
+    required this.currentGameweek,
   });
 
   @override
@@ -35,19 +39,22 @@ class PlayerPitchIcon extends StatelessWidget {
                 ? constraints.maxWidth.clamp(38.0, preferredWidth).toDouble()
                 : preferredWidth;
         final portraitSize = (cardWidth - 12).clamp(30.0, 44.0).toDouble();
-        final livePlayer = liveData?.getPlayer(player.id);
-        final basePoints = livePlayer?.stats.totalPoints ?? player.eventPoints;
+        final eventStats = playerStats[player.id];
+        final basePoints =
+            eventStats?.totalPoints ??
+            (gameweek == currentGameweek ? player.eventPoints : 0);
         // Bench picks normally have a multiplier of 0, which is used when
         // calculating the squad total. Show their individual gameweek score
         // here instead of multiplying it by that squad-total multiplier.
         final points = basePoints * (isBench ? 1 : pick.multiplier);
+        final pointsLabel = points == 0 ? '—' : '$points pts';
         final teamShortName = bootstrap?.getTeam(player.team)?.shortName;
 
         return SizedBox(
           width: cardWidth,
           child: InkWell(
             borderRadius: BorderRadius.circular(10),
-            onTap: () => _showDetails(context, livePlayer),
+            onTap: () => _showDetails(context, eventStats),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),
               child: Column(
@@ -129,7 +136,7 @@ class PlayerPitchIcon extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style:  TextStyle(
+                    style: TextStyle(
                       color: context.appColors.lineupText,
                       fontSize: 8,
                       fontWeight: FontWeight.w700,
@@ -145,14 +152,16 @@ class PlayerPitchIcon extends StatelessWidget {
                     decoration: BoxDecoration(
                       color:
                           isBench
-                              ? context.appColors.lineupControl.withValues(alpha: .85)
+                              ? context.appColors.lineupControl.withValues(
+                                alpha: .85,
+                              )
                               : context.appColors.lineupBackground.withValues(
                                 alpha: .88,
                               ),
                       borderRadius: BorderRadius.circular(5),
                     ),
                     child: Text(
-                      '$points pts',
+                      pointsLabel,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
@@ -175,7 +184,7 @@ class PlayerPitchIcon extends StatelessWidget {
     );
   }
 
-  void _showDetails(BuildContext context, ElementLiveModel? livePlayer) {
+  void _showDetails(BuildContext context, PlayerEventStats? eventStats) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -184,8 +193,10 @@ class PlayerPitchIcon extends StatelessWidget {
           (context) => PlayerDetailsBottomSheet(
             player: player,
             pick: pick,
-            elementLive: livePlayer,
             bootstrap: bootstrap,
+            eventStats: eventStats,
+            gameweek: gameweek,
+            isCurrentGameweek: gameweek == currentGameweek,
           ),
     );
   }
@@ -201,7 +212,7 @@ class PlayerPitchIcon extends StatelessWidget {
         width: size,
         height: size,
         color: context.appColors.lineupControl,
-        child:  Icon(
+        child: Icon(
           Icons.person,
           color: context.appColors.lineupTextSecondary,
           size: 20,
@@ -214,25 +225,21 @@ class PlayerPitchIcon extends StatelessWidget {
       height: size,
       fit: BoxFit.contain,
       placeholder:
-          (_, _) =>  Center(
+          (_, _) => Center(
             child: Icon(
               Icons.person,
               color: context.appColors.lineupTextSecondary,
               size: 20,
             ),
           ),
-      errorWidget: (_, _, _) =>
-          _buildPlayerImage(context, urls, size, index + 1),
+      errorWidget:
+          (_, _, _) => _buildPlayerImage(context, urls, size, index + 1),
     );
   }
 }
 
 class _MiniBadge extends StatelessWidget {
-  const _MiniBadge({
-    required this.label,
-    required this.color,
-    this.textColor,
-  });
+  const _MiniBadge({required this.label, required this.color, this.textColor});
 
   final String label;
   final Color color;

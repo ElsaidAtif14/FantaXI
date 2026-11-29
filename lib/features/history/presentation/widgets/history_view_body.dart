@@ -57,10 +57,7 @@ class _HistoryViewBodyState extends State<HistoryViewBody> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      bottomNavigationBar: const AppNavigationDock(
-        currentIndex: 4,
-        showLive: true,
-      ),
+      bottomNavigationBar: const AppNavigationDock(currentIndex: 4),
       appBar: CustomAppBar(title: 'History', showActions: false),
       body: BlocBuilder<HistoryCubit, HistoryState>(
         builder: (context, state) {

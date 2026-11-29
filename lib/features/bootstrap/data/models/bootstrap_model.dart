@@ -23,11 +23,13 @@ class BootstrapModel {
     final teams =
         (json['teams'] as List?)?.map((t) => TeamModel.fromJson(t)).toList() ??
         [];
-    final gameweeks = (json['events'] as List?)
+    final gameweeks =
+        (json['events'] as List?)
             ?.whereType<Map>()
-            .map((event) => GameweekModel.fromJson(
-                  Map<String, dynamic>.from(event),
-                ))
+            .map(
+              (event) =>
+                  GameweekModel.fromJson(Map<String, dynamic>.from(event)),
+            )
             .where((event) => event.id > 0)
             .toList() ??
         [];
@@ -55,4 +57,10 @@ class BootstrapModel {
 
   PlayerModel? getPlayer(int id) => playersMap[id];
   TeamModel? getTeam(int id) => teamsMap[id];
+  int? get currentEvent {
+    for (final event in gameweeks) {
+      if (event.isCurrent) return event.id;
+    }
+    return null;
+  }
 }

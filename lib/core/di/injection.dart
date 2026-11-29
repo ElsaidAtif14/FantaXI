@@ -10,14 +10,13 @@ import 'package:fantasy/features/history/data/repositories/history_repository_im
 import 'package:fantasy/features/history/domain/repositories/history_repository.dart';
 import 'package:fantasy/features/history/presentation/cubit/history_cubit.dart';
 import 'package:fantasy/features/picks/data/repositories/picks_repository_impl.dart';
+import 'package:fantasy/features/picks/data/repositories/player_event_history_repository_impl.dart';
 import 'package:fantasy/features/picks/domain/repositories/picks_repository.dart';
+import 'package:fantasy/features/picks/domain/repositories/player_event_history_repository.dart';
 import 'package:fantasy/features/picks/presentation/cubit/picks_cubit.dart';
 import 'package:fantasy/features/bootstrap/data/repositories/bootstrap_repository_impl.dart';
 import 'package:fantasy/features/bootstrap/domain/repositories/bootstrap_repository.dart';
 import 'package:fantasy/features/bootstrap/presentation/cubit/bootstrap_cubit.dart';
-import 'package:fantasy/features/live/data/repositories/live_repository_impl.dart';
-import 'package:fantasy/features/live/domain/repositories/live_repository.dart';
-import 'package:fantasy/features/live/presentation/cubit/live_cubit.dart';
 import 'package:fantasy/features/matches/data/repositories/matches_repository_impl.dart';
 import 'package:fantasy/features/matches/data/datasources/premier_league_match_data_source.dart';
 import 'package:fantasy/features/matches/data/repositories/match_details_repository_impl.dart';
@@ -41,10 +40,12 @@ Future<void> initDependencies() async {
     () => HistoryRepositoryImpl(sl()),
   );
   sl.registerLazySingleton<PicksRepository>(() => PicksRepositoryImpl(sl()));
+  sl.registerLazySingleton<PlayerEventHistoryRepository>(
+    () => PlayerEventHistoryRepositoryImpl(sl()),
+  );
   sl.registerLazySingleton<BootstrapRepository>(
     () => BootstrapRepositoryImpl(sl()),
   );
-  sl.registerLazySingleton<LiveRepository>(() => LiveRepositoryImpl(sl()));
   sl.registerLazySingleton<MatchesRepository>(
     () => MatchesRepositoryImpl(sl()),
   );
@@ -57,9 +58,8 @@ Future<void> initDependencies() async {
   sl.registerFactory<ManagerCubit>(() => ManagerCubit(sl()));
   sl.registerFactory<LeagueCubit>(() => LeagueCubit(sl()));
   sl.registerFactory<HistoryCubit>(() => HistoryCubit(sl()));
-  sl.registerFactory<PicksCubit>(() => PicksCubit(sl()));
+  sl.registerFactory<PicksCubit>(() => PicksCubit(sl(), sl()));
   sl.registerFactory<BootstrapCubit>(() => BootstrapCubit(sl()));
-  sl.registerFactory<LiveCubit>(() => LiveCubit(sl()));
   sl.registerFactory<MatchesCubit>(() => MatchesCubit(sl(), sl()));
   sl.registerFactory<MatchDetailsCubit>(() => MatchDetailsCubit(sl()));
 }

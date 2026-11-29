@@ -6,13 +6,15 @@ abstract class PicksState extends Equatable {
 }
 
 class PicksInitial extends PicksState {}
+
 class PicksLoading extends PicksState {}
 
 class PicksLoaded extends PicksState {
   final GameWeekPicksModel picks;
-  PicksLoaded(this.picks);
+  final Map<int, PlayerEventStats> playerStats;
+  PicksLoaded(this.picks, {this.playerStats = const {}});
   @override
-  List<Object?> get props => [picks];
+  List<Object?> get props => [picks, playerStats];
 }
 
 class PicksError extends PicksState {

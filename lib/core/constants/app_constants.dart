@@ -10,9 +10,9 @@ class AppConstants {
   static String entryHistory(int entryId) => '/entry/$entryId/history/';
   static String entryPicks(int entryId, int gw) =>
       '/entry/$entryId/event/$gw/picks/';
+  static String playerSummary(int playerId) => '/element-summary/$playerId/';
   static String leagueStandings(int leagueId) =>
       '/leagues-classic/$leagueId/standings/';
-  static String liveGW(int gw) => '/event/$gw/live/';
 
   // Local Storage Keys
   static const String entryIdKey = 'entry_id';

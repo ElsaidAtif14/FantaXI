@@ -4,29 +4,35 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fantasy/features/bootstrap/data/models/player_model.dart';
 import 'package:fantasy/features/bootstrap/data/models/bootstrap_model.dart';
 import 'package:fantasy/features/picks/data/models/gameweek_picks_model.dart';
-import 'package:fantasy/features/live/data/models/element_live_model.dart';
+import 'package:fantasy/features/picks/data/models/player_event_stats.dart';
 
 class PlayerDetailsBottomSheet extends StatelessWidget {
   final PlayerModel player;
   final TeamPick pick;
-  final ElementLiveModel? elementLive;
   final BootstrapModel? bootstrap;
+  final PlayerEventStats? eventStats;
+  final int gameweek;
+  final bool isCurrentGameweek;
 
   const PlayerDetailsBottomSheet({
     super.key,
     required this.player,
     required this.pick,
-    this.elementLive,
     this.bootstrap,
+    required this.eventStats,
+    required this.gameweek,
+    required this.isCurrentGameweek,
   });
 
   @override
   Widget build(BuildContext context) {
-    final liveStats = elementLive?.stats;
-    int points = (liveStats?.totalPoints ?? 0) * pick.multiplier;
-    if (elementLive == null) {
-      points = player.eventPoints * pick.multiplier;
-    }
+    final basePoints =
+        eventStats?.totalPoints ?? (isCurrentGameweek ? player.eventPoints : 0);
+    final points = basePoints * (pick.isOnBench ? 1 : pick.multiplier);
+    final pointsLabel = points == 0 ? '—' : '$points';
+    final displayedStats = eventStats;
+    final statsTitle =
+        displayedStats == null ? 'SEASON STATS' : 'GW$gameweek PERFORMANCE';
 
     final teamName = bootstrap?.getTeam(player.team)?.name ?? 'Unknown Club';
 
@@ -34,7 +40,7 @@ class PlayerDetailsBottomSheet extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: context.appColors.cardGradient,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border:  Border(top: BorderSide(color: context.appColors.outline)),
+        border: Border(top: BorderSide(color: context.appColors.outline)),
       ),
       child: SafeArea(
         top: false,
@@ -54,7 +60,7 @@ class PlayerDetailsBottomSheet extends StatelessWidget {
                       children: [
                         Text(
                           player.webName,
-                          style:  TextStyle(
+                          style: TextStyle(
                             color: context.appColors.textPrimary,
                             fontSize: 20,
                             fontWeight: FontWeight.w800,
@@ -64,7 +70,7 @@ class PlayerDetailsBottomSheet extends StatelessWidget {
                         const SizedBox(height: 5),
                         Text(
                           '${player.positionName}  ·  $teamName',
-                          style:  TextStyle(
+                          style: TextStyle(
                             color: context.appColors.electricBlue,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -74,11 +80,13 @@ class PlayerDetailsBottomSheet extends StatelessWidget {
                         const SizedBox(height: 5),
                         Text(
                           player.formattedPrice,
-                          style:  TextStyle(
+                          style: TextStyle(
                             color: context.appColors.textSecondary,
                             fontSize: 12,
                           ),
                         ),
+                        const SizedBox(height: 8),
+                        _buildAvailability(context),
                       ],
                     ),
                   ),
@@ -96,8 +104,8 @@ class PlayerDetailsBottomSheet extends StatelessWidget {
                     ),
                     child: Column(
                       children: [
-                         Text(
-                          'GW PTS',
+                        Text(
+                          'GW$gameweek PTS',
                           style: TextStyle(
                             color: context.appColors.textSecondary,
                             fontSize: 9,
@@ -105,8 +113,8 @@ class PlayerDetailsBottomSheet extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '$points',
-                          style:  TextStyle(
+                          pointsLabel,
+                          style: TextStyle(
                             color: context.appColors.primaryLight,
                             fontSize: 24,
                             fontWeight: FontWeight.w800,
@@ -118,7 +126,7 @@ class PlayerDetailsBottomSheet extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 22),
-               Text(
+              Text(
                 'SEASON SNAPSHOT',
                 style: TextStyle(
                   color: context.appColors.textMuted,
@@ -134,7 +142,7 @@ class PlayerDetailsBottomSheet extends StatelessWidget {
                     child: _buildMetric(
                       context,
                       'TOTAL POINTS',
-                      '${player.totalPoints}',
+                      _statValue(player.totalPoints),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -142,7 +150,7 @@ class PlayerDetailsBottomSheet extends StatelessWidget {
                     child: _buildMetric(
                       context,
                       'FORM',
-                      player.form.toStringAsFixed(1),
+                      player.form == 0 ? '—' : player.form.toStringAsFixed(1),
                     ),
                   ),
                 ],
@@ -159,13 +167,17 @@ class PlayerDetailsBottomSheet extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: _buildMetric(context, 'PRICE', player.formattedPrice),
+                    child: _buildMetric(
+                      context,
+                      'PRICE',
+                      player.formattedPrice,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 22),
-               Text(
-                'GAMEWEEK PERFORMANCE',
+              Text(
+                statsTitle,
                 style: TextStyle(
                   color: context.appColors.textMuted,
                   fontSize: 10,
@@ -177,27 +189,27 @@ class PlayerDetailsBottomSheet extends StatelessWidget {
               _buildStatRow(
                 context,
                 'Minutes played',
-                liveStats?.minutes.toString() ?? '0',
+                _statValue(displayedStats?.minutes ?? player.minutes),
               ),
               _buildStatRow(
                 context,
                 'Goals scored',
-                liveStats?.goalsScored.toString() ?? '0',
+                _statValue(displayedStats?.goalsScored ?? player.goalsScored),
               ),
               _buildStatRow(
                 context,
                 'Assists',
-                liveStats?.assists.toString() ?? '0',
+                _statValue(displayedStats?.assists ?? player.assists),
               ),
               _buildStatRow(
                 context,
                 'Clean sheets',
-                liveStats?.cleanSheets.toString() ?? '0',
+                _statValue(displayedStats?.cleanSheets ?? player.cleanSheets),
               ),
               _buildStatRow(
                 context,
                 'Bonus points',
-                liveStats?.bonus.toString() ?? '0',
+                _statValue(displayedStats?.bonus ?? player.bonus),
               ),
               const SizedBox(height: 14),
               SizedBox(
@@ -209,7 +221,7 @@ class PlayerDetailsBottomSheet extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: context.appColors.textSecondary,
                     minimumSize: const Size.fromHeight(48),
-                    side:  BorderSide(color: context.appColors.outline),
+                    side: BorderSide(color: context.appColors.outline),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -220,6 +232,55 @@ class PlayerDetailsBottomSheet extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  String _statValue(num? value) =>
+      value == null || value == 0 ? '—' : value.toString();
+
+  Widget _buildAvailability(BuildContext context) {
+    final (label, color) = switch (player.status) {
+      'a' => ('Available', context.appColors.lineupMint),
+      'd' => ('Doubtful', context.appColors.lineupLavender),
+      'i' => ('Injured', context.appColors.rankDown),
+      's' => ('Suspended', context.appColors.rankDown),
+      'u' => ('Unavailable', context.appColors.rankDown),
+      'n' => ('Not in squad', context.appColors.textMuted),
+      _ => ('Status unknown', context.appColors.textMuted),
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: .14),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: color.withValues(alpha: .4)),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        if (player.news.trim().isNotEmpty) ...[
+          const SizedBox(height: 5),
+          Text(
+            player.news,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: context.appColors.textSecondary,
+              fontSize: 11,
+            ),
+          ),
+        ],
+      ],
     );
   }
 
@@ -236,7 +297,7 @@ class PlayerDetailsBottomSheet extends StatelessWidget {
         children: [
           Text(
             label,
-            style:  TextStyle(
+            style: TextStyle(
               color: context.appColors.textMuted,
               fontSize: 9,
               fontWeight: FontWeight.w700,
@@ -245,7 +306,7 @@ class PlayerDetailsBottomSheet extends StatelessWidget {
           const SizedBox(height: 5),
           Text(
             value,
-            style:  TextStyle(
+            style: TextStyle(
               color: context.appColors.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.w800,
@@ -264,15 +325,15 @@ class PlayerDetailsBottomSheet extends StatelessWidget {
         children: [
           Text(
             label,
-            style:  TextStyle(
+            style: TextStyle(
               color: context.appColors.textSecondary,
               fontSize: 14,
             ),
           ),
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: context.appColors.textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.bold,
             ),
@@ -299,8 +360,8 @@ class PlayerDetailsBottomSheet extends StatelessWidget {
       placeholder:
           (context, url) =>
               const Icon(Icons.sports_soccer, size: 40, color: Colors.white54),
-      errorWidget: (context, url, error) =>
-          _buildPlayerImage(context, urls, index + 1),
+      errorWidget:
+          (context, url, error) => _buildPlayerImage(context, urls, index + 1),
     );
   }
 }

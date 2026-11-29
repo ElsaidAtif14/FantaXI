@@ -1,6 +1,6 @@
 import 'package:fantasy/features/bootstrap/data/models/bootstrap_model.dart';
-import 'package:fantasy/features/live/data/models/element_live_model.dart';
 import 'package:fantasy/features/picks/data/models/gameweek_picks_model.dart';
+import 'package:fantasy/features/picks/data/models/player_event_stats.dart';
 import 'package:fantasy/features/picks/presentation/widgets/player_pitch_icon.dart';
 import 'package:fantasy/core/theme/app_theme_colors.dart';
 import 'package:flutter/material.dart';
@@ -11,12 +11,16 @@ class TacticalPitchField extends StatelessWidget {
     super.key,
     required this.picks,
     required this.bootstrap,
-    this.liveData,
+    required this.playerStats,
+    required this.gameweek,
+    required this.currentGameweek,
   });
 
   final List<TeamPick> picks;
   final BootstrapModel bootstrap;
-  final LiveGWModel? liveData;
+  final Map<int, PlayerEventStats> playerStats;
+  final int gameweek;
+  final int? currentGameweek;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +33,7 @@ class TacticalPitchField extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: Container(
         decoration: BoxDecoration(
-          gradient:  LinearGradient(
+          gradient: LinearGradient(
             colors: [
               context.appColors.lineupPitchTop,
               context.appColors.lineupPitchMiddle,
@@ -63,7 +67,7 @@ class TacticalPitchField extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (picks.isEmpty)
-                     Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(vertical: 28),
                       child: Text(
                         'No starting XI is available',
@@ -81,7 +85,9 @@ class TacticalPitchField extends StatelessWidget {
                           position: position,
                           picks: groups[position]!,
                           bootstrap: bootstrap,
-                          liveData: liveData,
+                          playerStats: playerStats,
+                          gameweek: gameweek,
+                          currentGameweek: currentGameweek,
                         ),
                       ],
                 ],
@@ -99,13 +105,17 @@ class _PositionRow extends StatelessWidget {
     required this.position,
     required this.picks,
     required this.bootstrap,
-    required this.liveData,
+    required this.playerStats,
+    required this.gameweek,
+    required this.currentGameweek,
   });
 
   final int position;
   final List<TeamPick> picks;
   final BootstrapModel bootstrap;
-  final LiveGWModel? liveData;
+  final Map<int, PlayerEventStats> playerStats;
+  final int gameweek;
+  final int? currentGameweek;
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +134,7 @@ class _PositionRow extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               label,
-              style:  TextStyle(
+              style: TextStyle(
                 color: context.appColors.lineupTextSecondary,
                 fontSize: 7,
                 fontWeight: FontWeight.w700,
@@ -147,7 +157,9 @@ class _PositionRow extends StatelessWidget {
                   return PlayerPitchIcon(
                     player: player,
                     pick: pick,
-                    liveData: liveData,
+                    playerStats: playerStats,
+                    gameweek: gameweek,
+                    currentGameweek: currentGameweek,
                     bootstrap: bootstrap,
                   );
                 },
