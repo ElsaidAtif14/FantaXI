@@ -1,5 +1,4 @@
 import 'package:fantasy/features/bootstrap/data/models/bootstrap_model.dart';
-import 'package:fantasy/features/live/data/models/element_live_model.dart';
 import 'package:fantasy/features/picks/data/models/gameweek_picks_model.dart';
 import 'package:flutter/material.dart';
 
@@ -9,7 +8,6 @@ class HomeMvpSpotlightCard extends StatelessWidget {
     required this.gameweek,
     this.picks,
     this.bootstrap,
-    this.liveData,
     this.isLoading = false,
     this.unavailableMessage,
   });
@@ -17,15 +15,13 @@ class HomeMvpSpotlightCard extends StatelessWidget {
   final int gameweek;
   final GameWeekPicksModel? picks;
   final BootstrapModel? bootstrap;
-  final LiveGWModel? liveData;
   final bool isLoading;
   final String? unavailableMessage;
 
   _MvpPlayer? _getMvp() {
     final currentPicks = picks;
     final players = bootstrap;
-    final currentLiveData = liveData;
-    if (currentPicks == null || players == null || currentLiveData == null) {
+    if (currentPicks == null || players == null) {
       return null;
     }
 
@@ -34,10 +30,9 @@ class HomeMvpSpotlightCard extends StatelessWidget {
       if (pick.multiplier == 0) continue;
 
       final player = players.getPlayer(pick.element);
-      final stats = currentLiveData.getPlayer(pick.element)?.stats;
-      if (player == null || stats == null) continue;
+      if (player == null) continue;
 
-      final points = stats.totalPoints * pick.multiplier;
+      final points = player.eventPoints * pick.multiplier;
       if (mvp == null || points > mvp.points) {
         mvp = _MvpPlayer(
           name: player.webName,
@@ -54,11 +49,11 @@ class HomeMvpSpotlightCard extends StatelessWidget {
     final mvp = _getMvp();
     final subtitle =
         isLoading
-            ? 'Loading live points…'
+            ? 'Loading player points…'
             : unavailableMessage ??
                 (mvp == null
-                    ? 'Live points are not available yet'
-                    : '${mvp.points} Pts${mvp.isCaptain ? ' · Captain haul' : ' · Live points'}');
+                    ? 'Player points are not available yet'
+                    : '${mvp.points} Pts${mvp.isCaptain ? ' · Captain haul' : ' · Gameweek points'}');
 
     return AspectRatio(
       aspectRatio: 2.12,

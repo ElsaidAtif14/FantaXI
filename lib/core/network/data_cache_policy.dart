@@ -5,4 +5,5 @@ class DataCachePolicy {
   static const bootstrapTtl = Duration(minutes: 5);
   static const managerTtl = Duration(seconds: 30);
   static const picksTtl = Duration(seconds: 20);
+  static const playerEventStatsTtl = Duration(minutes: 10);
 }

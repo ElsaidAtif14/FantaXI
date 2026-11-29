@@ -11,7 +11,6 @@ import 'package:fantasy/features/home/presentation/widgets/home_mvp_spotlight_ca
 import 'package:fantasy/features/home/presentation/widgets/home_progress_card.dart';
 import 'package:fantasy/features/home/presentation/widgets/home_stats_grid.dart';
 import 'package:fantasy/features/bootstrap/presentation/cubit/bootstrap_cubit.dart';
-import 'package:fantasy/features/live/presentation/cubit/live_cubit.dart';
 import 'package:fantasy/features/manager/data/models/fantasy_manager_model.dart';
 import 'package:fantasy/features/manager/presentation/cubit/manager_cubit.dart';
 import 'package:fantasy/features/picks/presentation/cubit/picks_cubit.dart';
@@ -284,36 +283,27 @@ class _HomeBodyState extends State<HomeBody> {
       builder: (context, bootstrapState) {
         return BlocBuilder<PicksCubit, PicksState>(
           builder: (context, picksState) {
-            return BlocBuilder<LiveCubit, LiveState>(
-              builder: (context, liveState) {
-                final errorMessage =
-                    picksState is PicksError
-                        ? 'Manager picks are unavailable'
-                        : liveState is LiveError
-                        ? 'Live scores are unavailable'
-                        : bootstrapState is BootstrapError
-                        ? 'Player data is unavailable'
-                        : null;
-                final isLoading =
-                    picksState is PicksInitial ||
-                    picksState is PicksLoading ||
-                    liveState is LiveInitial ||
-                    liveState is LiveLoading ||
-                    bootstrapState is BootstrapInitial ||
-                    bootstrapState is BootstrapLoading;
+            final errorMessage =
+                picksState is PicksError
+                    ? 'Manager picks are unavailable'
+                    : bootstrapState is BootstrapError
+                    ? 'Player data is unavailable'
+                    : null;
+            final isLoading =
+                picksState is PicksInitial ||
+                picksState is PicksLoading ||
+                bootstrapState is BootstrapInitial ||
+                bootstrapState is BootstrapLoading;
 
-                return HomeMvpSpotlightCard(
-                  gameweek: manager.currentEvent,
-                  picks: picksState is PicksLoaded ? picksState.picks : null,
-                  bootstrap:
-                      bootstrapState is BootstrapLoaded
-                          ? bootstrapState.data
-                          : null,
-                  liveData: liveState is LiveLoaded ? liveState.data : null,
-                  isLoading: isLoading,
-                  unavailableMessage: errorMessage,
-                );
-              },
+            return HomeMvpSpotlightCard(
+              gameweek: manager.currentEvent,
+              picks: picksState is PicksLoaded ? picksState.picks : null,
+              bootstrap:
+                  bootstrapState is BootstrapLoaded
+                      ? bootstrapState.data
+                      : null,
+              isLoading: isLoading,
+              unavailableMessage: errorMessage,
             );
           },
         );

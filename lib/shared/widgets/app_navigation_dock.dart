@@ -10,16 +10,10 @@ import 'package:go_router/go_router.dart';
 import 'package:fantasy/shared/cubit/dock_cubit.dart';
 
 class AppNavigationDock extends StatelessWidget {
-  const AppNavigationDock({
-    super.key,
-    required this.currentIndex,
-    this.showLive = true,
-  });
+  const AppNavigationDock({super.key, required this.currentIndex});
 
-  /// Index inside the *visible* destinations list
-  /// (so if Live is hidden, History becomes index 3 not 4).
+  /// Index inside the visible destinations list.
   final int currentIndex;
-  final bool showLive;
 
   static const double dockHeight = 56;
   static const double _bottomGap = 4;
@@ -32,19 +26,13 @@ class AppNavigationDock extends StatelessWidget {
     DockDestination('Home', Icons.space_dashboard_rounded, AppRouter.home),
     DockDestination('Squad', Icons.people, AppRouter.picks),
     DockDestination('Market', Icons.swap_horiz_rounded, AppRouter.market),
-    // DockDestination('Live', Icons.bolt_rounded, AppRouter.live),
     DockDestination('Matches', Icons.sports_soccer, AppRouter.matches),
     DockDestination('History', Icons.show_chart_rounded, AppRouter.history),
   ];
 
   @override
   Widget build(BuildContext context) {
-    final destinations =
-        showLive
-            ? _allDestinations
-            : _allDestinations
-                .where((destination) => destination.label != 'Live')
-                .toList();
+    const destinations = _allDestinations;
 
     return BlocBuilder<DockCubit, bool>(
       builder:

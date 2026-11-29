@@ -15,6 +15,11 @@ class PlayerModel {
   final String news;
   final int eventPoints;
   final String selectedByPercent;
+  final int minutes;
+  final int goalsScored;
+  final int assists;
+  final int cleanSheets;
+  final int bonus;
 
   PlayerModel({
     required this.id,
@@ -31,6 +36,11 @@ class PlayerModel {
     required this.news,
     required this.eventPoints,
     required this.selectedByPercent,
+    required this.minutes,
+    required this.goalsScored,
+    required this.assists,
+    required this.cleanSheets,
+    required this.bonus,
   });
 
   factory PlayerModel.fromJson(Map<String, dynamic> json) => PlayerModel(
@@ -43,12 +53,20 @@ class PlayerModel {
     nowCost: json['now_cost'],
     photo: (json['photo'] ?? '').toString(),
     form: double.tryParse(json['form'] ?? '0.0') ?? 0.0,
-    totalPoints: json['total_points'],
+    totalPoints: _intValue(json['total_points']),
     status: (json['status'] ?? '').toString(),
     news: (json['news'] ?? '').toString(),
-    eventPoints: json['event_points'],
+    eventPoints: _intValue(json['event_points']),
     selectedByPercent: (json['selected_by_percent'] ?? '0').toString(),
+    minutes: _intValue(json['minutes']),
+    goalsScored: _intValue(json['goals_scored']),
+    assists: _intValue(json['assists']),
+    cleanSheets: _intValue(json['clean_sheets']),
+    bonus: _intValue(json['bonus']),
   );
+
+  static int _intValue(dynamic value) =>
+      value is num ? value.toInt() : int.tryParse(value?.toString() ?? '') ?? 0;
 
   factory PlayerModel.dummy() {
     return PlayerModel(
@@ -66,6 +84,11 @@ class PlayerModel {
       news: '',
       eventPoints: 10,
       selectedByPercent: '10.0',
+      minutes: 900,
+      goalsScored: 10,
+      assists: 5,
+      cleanSheets: 3,
+      bonus: 2,
     );
   }
 

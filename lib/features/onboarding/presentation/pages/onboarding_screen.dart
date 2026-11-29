@@ -75,7 +75,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 ),
                 const SizedBox(height: 16),
                  Text(
-                  'Enter your Manager ID to see live points,\noverall rank, league standings and more.',
+                  'Enter your Manager ID to see player points,\noverall rank, league standings and more.',
                   style: TextStyle(
                     fontSize: 15,
                     color: context.appColors.textSecondary,

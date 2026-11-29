@@ -101,7 +101,7 @@ class _MarketViewBodyState extends State<MarketViewBody> {
               );
             },
           ),
-          const AppNavigationDock(currentIndex: 2, showLive: true),
+          const AppNavigationDock(currentIndex: 2),
         ],
       ),
       body: BlocBuilder<BootstrapCubit, BootstrapState>(
@@ -164,7 +164,7 @@ class _MarketViewBodyState extends State<MarketViewBody> {
                     children: [
                       Text(
                         'AVAILABLE PLAYERS (${players.length})',
-                        style:  TextStyle(
+                        style: TextStyle(
                           color: context.appColors.textSecondary,
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
@@ -175,7 +175,7 @@ class _MarketViewBodyState extends State<MarketViewBody> {
                       if (_comparisonIds.isNotEmpty)
                         Text(
                           'Comparing ${_comparisonIds.length}/2',
-                          style:  TextStyle(
+                          style: TextStyle(
                             color: context.appColors.marketLavender,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -187,10 +187,12 @@ class _MarketViewBodyState extends State<MarketViewBody> {
                 Expanded(
                   child:
                       players.isEmpty
-                          ?  Center(
+                          ? Center(
                             child: Text(
                               'No players match your search',
-                              style: TextStyle(color: context.appColors.textSecondary),
+                              style: TextStyle(
+                                color: context.appColors.textSecondary,
+                              ),
                             ),
                           )
                           : ListView.builder(

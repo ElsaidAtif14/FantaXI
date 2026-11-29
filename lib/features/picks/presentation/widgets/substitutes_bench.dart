@@ -1,6 +1,6 @@
 import 'package:fantasy/features/bootstrap/data/models/bootstrap_model.dart';
-import 'package:fantasy/features/live/data/models/element_live_model.dart';
 import 'package:fantasy/features/picks/data/models/gameweek_picks_model.dart';
+import 'package:fantasy/features/picks/data/models/player_event_stats.dart';
 import 'package:fantasy/features/picks/presentation/widgets/player_pitch_icon.dart';
 import 'package:fantasy/core/theme/app_theme_colors.dart';
 import 'package:flutter/material.dart';
@@ -12,13 +12,17 @@ class SubstitutesBench extends StatelessWidget {
     required this.picks,
     required this.benchPoints,
     required this.bootstrap,
-    this.liveData,
+    required this.playerStats,
+    required this.gameweek,
+    required this.currentGameweek,
   });
 
   final List<TeamPick> picks;
   final int benchPoints;
   final BootstrapModel bootstrap;
-  final LiveGWModel? liveData;
+  final Map<int, PlayerEventStats> playerStats;
+  final int gameweek;
+  final int? currentGameweek;
 
   @override
   Widget build(BuildContext context) {
@@ -42,13 +46,13 @@ class SubstitutesBench extends StatelessWidget {
         children: [
           Row(
             children: [
-               Icon(
+              Icon(
                 Icons.chair_alt_rounded,
                 color: context.appColors.lineupLavender,
                 size: 15,
               ),
               const SizedBox(width: 6),
-               Expanded(
+              Expanded(
                 child: Text(
                   'Substitutes Bench',
                   style: TextStyle(
@@ -69,7 +73,7 @@ class SubstitutesBench extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-           Divider(height: 1, color: context.appColors.lineupControl),
+          Divider(height: 1, color: context.appColors.lineupControl),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -92,7 +96,9 @@ class SubstitutesBench extends StatelessWidget {
       pick: pick,
       isBench: true,
       benchNumber: index + 1,
-      liveData: liveData,
+      playerStats: playerStats,
+      gameweek: gameweek,
+      currentGameweek: currentGameweek,
       bootstrap: bootstrap,
     );
   }

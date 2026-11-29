@@ -1,6 +1,6 @@
 import 'package:fantasy/features/bootstrap/data/models/bootstrap_model.dart';
-import 'package:fantasy/features/live/data/models/element_live_model.dart';
 import 'package:fantasy/features/picks/data/models/gameweek_picks_model.dart';
+import 'package:fantasy/features/picks/data/models/player_event_stats.dart';
 import 'package:fantasy/features/picks/presentation/widgets/substitutes_bench.dart';
 import 'package:fantasy/features/picks/presentation/widgets/tactical_pitch_field.dart';
 import 'package:fantasy/core/theme/app_theme_colors.dart';
@@ -10,13 +10,17 @@ import 'package:flutter/material.dart';
 class PitchView extends StatelessWidget {
   final GameWeekPicksModel picksModel;
   final BootstrapModel bootstrap;
-  final LiveGWModel? liveData;
+  final Map<int, PlayerEventStats> playerStats;
+  final int gameweek;
+  final int? currentGameweek;
 
   const PitchView({
     super.key,
     required this.picksModel,
     required this.bootstrap,
-    this.liveData,
+    required this.playerStats,
+    required this.gameweek,
+    required this.currentGameweek,
   });
 
   @override
@@ -29,7 +33,9 @@ class PitchView extends StatelessWidget {
         TacticalPitchField(
           picks: picksModel.startingXI,
           bootstrap: bootstrap,
-          liveData: liveData,
+          playerStats: playerStats,
+          gameweek: gameweek,
+          currentGameweek: currentGameweek,
         ),
         if (picksModel.bench.isNotEmpty) ...[
           const SizedBox(height: 10),
@@ -37,7 +43,9 @@ class PitchView extends StatelessWidget {
             picks: picksModel.bench,
             benchPoints: picksModel.stats.pointsOnBench,
             bootstrap: bootstrap,
-            liveData: liveData,
+            playerStats: playerStats,
+            gameweek: gameweek,
+            currentGameweek: currentGameweek,
           ),
         ],
       ],
@@ -57,7 +65,7 @@ class _EmptyPitch extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: context.appColors.lineupPitchLine),
     ),
-    child:  Column(
+    child: Column(
       children: [
         Icon(
           Icons.sports_soccer_rounded,
@@ -68,7 +76,10 @@ class _EmptyPitch extends StatelessWidget {
         Text(
           'No squad picks for this gameweek',
           textAlign: TextAlign.center,
-          style: TextStyle(color: context.appColors.lineupTextSecondary, fontSize: 11),
+          style: TextStyle(
+            color: context.appColors.lineupTextSecondary,
+            fontSize: 11,
+          ),
         ),
       ],
     ),

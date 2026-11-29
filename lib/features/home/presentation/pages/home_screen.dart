@@ -6,7 +6,6 @@ import 'package:fantasy/core/constants/app_constants.dart';
 import 'package:fantasy/core/di/injection.dart';
 import 'package:fantasy/features/manager/presentation/cubit/manager_cubit.dart';
 import 'package:fantasy/features/bootstrap/presentation/cubit/bootstrap_cubit.dart';
-import 'package:fantasy/features/live/presentation/cubit/live_cubit.dart';
 import 'package:fantasy/features/picks/presentation/cubit/picks_cubit.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -36,7 +35,6 @@ class _HomeScreenState extends State<HomeScreen> {
         BlocProvider(create: (_) => sl<ManagerCubit>()),
         BlocProvider(create: (_) => sl<BootstrapCubit>()..loadBootstrap()),
         BlocProvider(create: (_) => sl<PicksCubit>()),
-        BlocProvider(create: (_) => sl<LiveCubit>()),
       ],
       child: BlocListener<ManagerCubit, ManagerState>(
         listener: (context, state) {
@@ -47,7 +45,6 @@ class _HomeScreenState extends State<HomeScreen> {
               state.manager.id,
               state.manager.currentEvent,
             );
-            context.read<LiveCubit>().loadLive(state.manager.currentEvent);
           }
         },
         child: FutureBuilder<int>(
