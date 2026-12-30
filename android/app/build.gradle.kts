@@ -1,7 +1,6 @@
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
 
     // Firebase
     id("com.google.gms.google-services")
@@ -45,6 +44,12 @@ android {
             dimension = "default"
             applicationIdSuffix = ".dev"
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 
