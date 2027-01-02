@@ -1,6 +1,6 @@
 
 import 'package:fantasy/core/theme/app_theme_colors.dart';
-import 'package:fantasy/features/league/presentation/widgets/league_view_body.dart';
+import 'package:fantasy/features/league/presentation/widgets/league_filter.dart';
 import 'package:flutter/material.dart';
 
 class FilterChip extends StatelessWidget {

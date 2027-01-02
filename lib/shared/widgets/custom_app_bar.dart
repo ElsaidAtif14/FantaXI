@@ -1,4 +1,3 @@
-import 'package:fantasy/features/home/presentation/widgets/settings_button.dart';
 import 'package:fantasy/core/theme/app_theme_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -7,15 +6,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   const CustomAppBar({
     super.key,
     required this.title,
-    this.onSettingsTap,
-    this.showActions = false,
-    this.icons,
+    this.action,
   });
 
   final String title;
-  final VoidCallback? onSettingsTap;
-  final bool showActions;
-  final IconData? icons;
+  final Widget? action;
 
   @override
   Size get preferredSize => const Size.fromHeight(64);
@@ -60,8 +55,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
       actions: [
-        if (showActions) ...[
-          SettingsButton(icons: icons, onTap: onSettingsTap ?? () {}),
+        if (action != null) ...[
+          action!,
           const SizedBox(width: 16),
         ] else
           const SizedBox(width: 16),

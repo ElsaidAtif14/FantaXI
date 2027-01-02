@@ -2,7 +2,7 @@
 
 import 'package:fantasy/features/league/data/models/league_response_model.dart';
 import 'package:fantasy/features/league/presentation/widgets/filter_chip.dart';
-import 'package:fantasy/features/league/presentation/widgets/league_view_body.dart';
+import 'package:fantasy/features/league/presentation/widgets/league_filter.dart';
 import 'package:flutter/material.dart' hide FilterChip;
 
 class FilterChips extends StatelessWidget {

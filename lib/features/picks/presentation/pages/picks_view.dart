@@ -6,9 +6,9 @@ import 'package:fantasy/features/manager/presentation/cubit/manager_cubit.dart';
 import 'package:fantasy/features/picks/presentation/cubit/picks_cubit.dart';
 import 'package:fantasy/features/picks/presentation/widgets/squad_content_view.dart';
 import 'package:fantasy/shared/widgets/squad_loading_view.dart';
-import 'package:fantasy/features/picks/presentation/widgets/error_message_view.dart';
 import 'package:fantasy/shared/widgets/app_navigation_dock.dart';
 import 'package:fantasy/shared/cubit/dock_cubit.dart';
+import 'package:fantasy/shared/widgets/error_message_view.dart';
 import 'package:fantasy/core/theme/app_theme_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -71,7 +71,7 @@ class _PicksViewState extends State<PicksView> {
         return Scaffold(
           extendBody: true,
           backgroundColor: context.appColors.lineupBackground,
-          appBar: CustomAppBar(title: 'Squad', showActions: false),
+          appBar: CustomAppBar(title: 'Squad'),
 
           bottomNavigationBar: const AppNavigationDock(currentIndex: 1),
           body: DecoratedBox(

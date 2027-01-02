@@ -8,11 +8,11 @@ import 'package:fantasy/features/market/presentation/widgets/market_quick_filter
 import 'package:fantasy/features/market/presentation/widgets/market_sort.dart';
 import 'package:fantasy/features/market/presentation/widgets/market_sort_sheet.dart';
 import 'package:fantasy/features/market/presentation/widgets/market_square_button.dart';
-import 'package:fantasy/features/picks/presentation/widgets/error_message_view.dart';
 import 'package:fantasy/shared/widgets/app_navigation_dock.dart';
 import 'package:fantasy/shared/widgets/app_snack_bar.dart';
 import 'package:fantasy/shared/widgets/custom_app_bar.dart';
 import 'package:fantasy/shared/widgets/custom_search_bar.dart';
+import 'package:fantasy/shared/widgets/error_message_view.dart';
 import 'package:fantasy/shared/cubit/dock_cubit.dart';
 import 'package:fantasy/core/theme/app_theme_colors.dart';
 import 'package:flutter/material.dart';
@@ -68,7 +68,7 @@ class _MarketViewBodyState extends State<MarketViewBody> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      appBar: CustomAppBar(title: 'Market', showActions: false),
+      appBar: CustomAppBar(title: 'Market'),
       backgroundColor: context.appColors.marketBackground,
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,

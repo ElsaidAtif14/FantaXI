@@ -4,9 +4,10 @@ import 'package:fantasy/features/matches/presentation/cubit/matches_cubit.dart';
 import 'package:fantasy/features/matches/presentation/pages/match_details_screen.dart';
 import 'package:fantasy/features/matches/presentation/widgets/fixture_day_section.dart';
 import 'package:fantasy/features/matches/presentation/widgets/matchweek_navigation.dart';
-import 'package:fantasy/features/picks/presentation/widgets/error_message_view.dart';
 import 'package:fantasy/shared/widgets/app_navigation_dock.dart';
 import 'package:fantasy/shared/widgets/custom_app_bar.dart';
+import 'package:fantasy/shared/widgets/error_message_view.dart';
+import 'package:fantasy/shared/widgets/settings_button.dart';
 import 'package:fantasy/shared/cubit/dock_cubit.dart';
 import 'package:fantasy/core/theme/app_theme_colors.dart';
 import 'package:flutter/material.dart';
@@ -84,11 +85,12 @@ class _MatchesViewState extends State<_MatchesView>
           backgroundColor: context.appColors.lineupBackground,
           appBar: CustomAppBar(
             title: 'Matches',
-            icons: Icons.refresh_rounded,
-            showActions: true,
-            onSettingsTap: () {
-              context.read<MatchesCubit>().retry(); // تم تصحيحها هنا بإضافة ()
-            },
+            action: SettingsButton(
+              icons: Icons.refresh_rounded,
+              onTap: () {
+                context.read<MatchesCubit>().retry(); // تم تصحيحها هنا بإضافة ()
+              },
+            ),
           ),
           bottomNavigationBar: const AppNavigationDock(currentIndex: 3),
           body: Column(

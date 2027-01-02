@@ -1,9 +1,9 @@
 import 'package:fantasy/features/history/data/models/manager_history_model.dart';
 import 'package:fantasy/features/history/presentation/cubit/history_cubit.dart';
 import 'package:fantasy/features/history/presentation/widgets/history_content.dart';
-import 'package:fantasy/features/picks/presentation/widgets/error_message_view.dart';
 import 'package:fantasy/shared/widgets/app_navigation_dock.dart';
 import 'package:fantasy/shared/widgets/custom_app_bar.dart';
+import 'package:fantasy/shared/widgets/error_message_view.dart';
 import 'package:fantasy/shared/cubit/dock_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -58,7 +58,7 @@ class _HistoryViewBodyState extends State<HistoryViewBody> {
     return Scaffold(
       extendBody: true,
       bottomNavigationBar: const AppNavigationDock(currentIndex: 4),
-      appBar: CustomAppBar(title: 'History', showActions: false),
+      appBar: CustomAppBar(title: 'History'),
       body: BlocBuilder<HistoryCubit, HistoryState>(
         builder: (context, state) {
           if (state is HistoryLoading) {

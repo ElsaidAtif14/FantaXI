@@ -16,6 +16,7 @@ import 'package:fantasy/features/manager/data/models/fantasy_manager_model.dart'
 import 'package:fantasy/shared/cubit/dock_cubit.dart';
 import 'package:fantasy/shared/widgets/app_navigation_dock.dart';
 import 'package:fantasy/shared/widgets/custom_app_bar.dart';
+import 'package:fantasy/shared/widgets/settings_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -90,9 +91,9 @@ class _HomeBodyState extends State<HomeBody> {
           backgroundColor: palette.canvas,
           appBar: CustomAppBar(
             title: 'Home',
-            onSettingsTap:
-                () => _showSettings(context, hasManagerId: hasManagerId),
-            showActions: true,
+            action: SettingsButton(
+              onTap: () => _showSettings(context, hasManagerId: hasManagerId),
+            ),
           ),
           bottomNavigationBar: const AppNavigationDock(currentIndex: 0),
           body: DecoratedBox(

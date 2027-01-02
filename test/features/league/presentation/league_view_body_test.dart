@@ -9,7 +9,7 @@ import 'package:fantasy/features/league/presentation/cubit/league_cubit.dart';
 import 'package:fantasy/features/league/presentation/widgets/league_header.dart';
 import 'package:fantasy/features/league/presentation/widgets/league_standing_row.dart';
 import 'package:fantasy/features/league/presentation/widgets/league_view_body.dart';
-import 'package:fantasy/features/league/presentation/widgets/league_rank_badge.dart';
+import 'package:fantasy/features/league/presentation/widgets/league_loading_view.dart';
 import 'package:fantasy/features/league/presentation/widgets/summary_tab.dart';
 import 'package:fantasy/shared/cubit/dock_cubit.dart';
 import 'package:flutter/cupertino.dart';
