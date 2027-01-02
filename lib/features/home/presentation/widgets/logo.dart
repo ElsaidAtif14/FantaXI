@@ -16,7 +16,7 @@ class Logo extends StatelessWidget {
         children: [
           DecoratedBox(
             decoration: BoxDecoration(
-              gradient:  LinearGradient(
+              gradient: LinearGradient(
                 colors: [context.appColors.lineupControl, Color(0xFF32343F)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -24,7 +24,9 @@ class Logo extends StatelessWidget {
               borderRadius: BorderRadius.circular(size * .25),
               boxShadow: [
                 BoxShadow(
-                  color: context.appColors.lineupLavender.withValues(alpha: .12),
+                  color: context.appColors.lineupLavender.withValues(
+                    alpha: .12,
+                  ),
                   blurRadius: 14,
                 ),
               ],
@@ -39,7 +41,7 @@ class Logo extends StatelessWidget {
             child: Container(
               width: size * .3,
               height: size * .3,
-              decoration:  BoxDecoration(
+              decoration: BoxDecoration(
                 color: context.appColors.lineupMint,
                 shape: BoxShape.circle,
               ),

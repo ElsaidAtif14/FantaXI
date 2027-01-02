@@ -12,7 +12,7 @@ class HomeQuickActions extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-         Text(
+        Text(
           'Quick Access',
           style: TextStyle(
             fontSize: 18,

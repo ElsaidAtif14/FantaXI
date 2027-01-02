@@ -1,9 +1,6 @@
-
 import 'package:fantasy/core/theme/app_theme_colors.dart';
 import 'package:fantasy/features/home/data/model/action_item.dart';
 import 'package:flutter/widgets.dart';
-
-
 
 class ActionBtn extends StatelessWidget {
   final ActionItem item;
@@ -26,7 +23,7 @@ class ActionBtn extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               item.label,
-              style:  TextStyle(
+              style: TextStyle(
                 color: context.appColors.textSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,

@@ -65,7 +65,9 @@ class LeaguesHubLeagueCard extends StatelessWidget {
                         end: Alignment.bottomRight,
                         colors: [
                           accent.withValues(alpha: .25),
-                          context.appColors.leagueIconTeal.withValues(alpha: .2),
+                          context.appColors.leagueIconTeal.withValues(
+                            alpha: .2,
+                          ),
                           context.appColors.leagueIconBackground,
                         ],
                       ),
@@ -93,7 +95,7 @@ class LeaguesHubLeagueCard extends StatelessWidget {
                                 league.name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style:  TextStyle(
+                                style: TextStyle(
                                   color: context.appColors.leagueText,
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
@@ -115,7 +117,7 @@ class LeaguesHubLeagueCard extends StatelessWidget {
                               : 'Rank: ${_formatRank(rank)}${league.percentile > 0 ? ' • Top ${league.percentile}% Percentile' : ''}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style:  TextStyle(
+                          style: TextStyle(
                             color: context.appColors.leagueSecondaryText,
                             fontSize: 12,
                             height: 1.5,
@@ -134,7 +136,7 @@ class LeaguesHubLeagueCard extends StatelessWidget {
                                 ),
                               Text(
                                 '$managerPoints pts',
-                                style:  TextStyle(
+                                style: TextStyle(
                                   color: context.appColors.leagueSecondaryText,
                                   fontSize: 12,
                                   height: 1.5,
@@ -156,9 +158,8 @@ class LeaguesHubLeagueCard extends StatelessWidget {
                         Icon(
                           Icons.chevron_right_rounded,
                           size: 16,
-                          color: context.appColors.lineupTextSecondary.withValues(
-                            alpha: .75,
-                          ),
+                          color: context.appColors.lineupTextSecondary
+                              .withValues(alpha: .75),
                         ),
                         Text(
                           highlighted

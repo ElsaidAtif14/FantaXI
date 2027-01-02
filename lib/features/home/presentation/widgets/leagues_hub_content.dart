@@ -79,7 +79,7 @@ class _LeaguesHubContentState extends State<LeaguesHubContent> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 20),
-         Text(
+        Text(
           'TACTICAL HUB',
           style: TextStyle(
             color: context.appColors.lineupLavender,
@@ -89,7 +89,7 @@ class _LeaguesHubContentState extends State<LeaguesHubContent> {
           ),
         ),
         const SizedBox(height: 4),
-         Text(
+        Text(
           'Leagues & Standings',
           style: TextStyle(
             color: context.appColors.lineupText,
@@ -143,7 +143,7 @@ class _LeaguesHubContentState extends State<LeaguesHubContent> {
               privateList.isNotEmpty &&
               globalList.isNotEmpty) ...[
             const SizedBox(height: 12),
-             Row(
+            Row(
               children: [
                 Expanded(
                   child: Divider(

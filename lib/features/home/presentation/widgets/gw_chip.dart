@@ -20,7 +20,7 @@ class GwChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-           Icon(
+          Icon(
             Icons.trending_up_rounded,
             size: 12,
             color: context.appColors.lineupMint,
@@ -28,7 +28,7 @@ class GwChip extends StatelessWidget {
           const SizedBox(width: 5),
           Text(
             'GW${manager.activeGW} ${points >= 0 ? '+' : ''}$points PTS',
-            style:  TextStyle(
+            style: TextStyle(
               color: context.appColors.lineupMint,
               fontSize: 9,
               fontWeight: FontWeight.w700,

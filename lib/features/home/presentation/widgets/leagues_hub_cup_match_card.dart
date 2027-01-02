@@ -30,10 +30,12 @@ class LeaguesHubCupMatchCard extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: context.appColors.lineupLavender.withValues(alpha: .13),
+                  color: context.appColors.lineupLavender.withValues(
+                    alpha: .13,
+                  ),
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child:  Icon(
+                child: Icon(
                   Icons.emoji_events_rounded,
                   color: context.appColors.lineupLavender,
                   size: 23,
@@ -51,7 +53,7 @@ class LeaguesHubCupMatchCard extends StatelessWidget {
                             cup.knockoutName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style:  TextStyle(
+                            style: TextStyle(
                               color: context.appColors.lineupText,
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -59,7 +61,7 @@ class LeaguesHubCupMatchCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 6),
-                         LeagueBadge(
+                        LeagueBadge(
                           label: 'INVITATIONAL',
                           color: context.appColors.lineupLavender,
                         ),
@@ -70,7 +72,7 @@ class LeaguesHubCupMatchCard extends StatelessWidget {
                       'vs ${cup.opponentName}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style:  TextStyle(
+                      style: TextStyle(
                         color: context.appColors.lineupTextSecondary,
                         fontSize: 10,
                       ),
@@ -78,7 +80,7 @@ class LeaguesHubCupMatchCard extends StatelessWidget {
                     const SizedBox(height: 5),
                     Text(
                       '${cup.myPoints} pts  •  ${cup.opponentPoints} pts',
-                      style:  TextStyle(
+                      style: TextStyle(
                         color: context.appColors.lineupLavender,
                         fontSize: 9,
                         fontWeight: FontWeight.w600,
@@ -91,7 +93,7 @@ class LeaguesHubCupMatchCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                   Icon(
+                  Icon(
                     Icons.chevron_right_rounded,
                     size: 19,
                     color: context.appColors.lineupTextSecondary,
@@ -99,7 +101,7 @@ class LeaguesHubCupMatchCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     'GW ${cup.event}',
-                    style:  TextStyle(
+                    style: TextStyle(
                       color: context.appColors.lineupText,
                       fontSize: 12,
                       fontWeight: FontWeight.w800,

@@ -25,7 +25,10 @@ class LeagueRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = isGlobal ? context.appColors.lineupLavender : context.appColors.lineupMint;
+    final accent =
+        isGlobal
+            ? context.appColors.lineupLavender
+            : context.appColors.lineupMint;
     final rank = league.rank;
     final hasMovement = rank != null && league.lastRank != null;
     final movement = hasMovement ? league.rankMovement : 0;
@@ -85,7 +88,7 @@ class LeagueRow extends StatelessWidget {
                                 league.name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style:  TextStyle(
+                                style: TextStyle(
                                   color: context.appColors.lineupText,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
@@ -106,7 +109,7 @@ class LeagueRow extends StatelessWidget {
                           detail.isEmpty ? 'Rank unavailable' : detail,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style:  TextStyle(
+                          style: TextStyle(
                             color: context.appColors.lineupTextSecondary,
                             fontSize: 9,
                           ),
@@ -119,7 +122,9 @@ class LeagueRow extends StatelessWidget {
                     _MovementBadge(movement: movement, color: movementColor),
                   Icon(
                     Icons.chevron_right_rounded,
-                    color: context.appColors.lineupTextSecondary.withValues(alpha: .7),
+                    color: context.appColors.lineupTextSecondary.withValues(
+                      alpha: .7,
+                    ),
                     size: 18,
                   ),
                 ],

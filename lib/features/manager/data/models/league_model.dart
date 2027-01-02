@@ -4,6 +4,10 @@ class LeagueModel {
   final int? rank;
   final int? lastRank;
   final int percentile;
+  final String? leagueType;
+  final String? shortName;
+  final int? rawMemberCount;
+  final int? rawPercentileRank;
 
   LeagueModel({
     required this.id,
@@ -11,15 +15,36 @@ class LeagueModel {
     this.rank,
     this.lastRank,
     required this.percentile,
+    this.leagueType,
+    this.shortName,
+    this.rawMemberCount,
+    this.rawPercentileRank,
   });
 
   factory LeagueModel.fromJson(Map<String, dynamic> json) {
+    final rawPercentile = _intOrNull(json['entry_percentile_rank']);
+    final rawRankCount = _intOrNull(json['rank_count']);
+    final rawLeagueType = json['league_type'];
+    final rawShortName = json['short_name'];
+
     return LeagueModel(
       id: json['id'],
       name: json['name'],
       rank: json['entry_rank'],
       lastRank: json['entry_last_rank'],
       percentile: json['entry_percentile_rank'] ?? 0,
+      leagueType:
+          rawLeagueType is String && rawLeagueType.trim().isNotEmpty
+              ? rawLeagueType.trim()
+              : null,
+      shortName:
+          rawShortName is String && rawShortName.trim().isNotEmpty
+              ? rawShortName.trim()
+              : null,
+      rawMemberCount:
+          rawRankCount != null && rawRankCount >= 0 ? rawRankCount : null,
+      rawPercentileRank:
+          rawPercentile != null && rawPercentile >= 0 ? rawPercentile : null,
     );
   }
 
@@ -34,4 +59,10 @@ class LeagueModel {
   }
 
   int get rankMovement => (lastRank ?? 0) - (rank ?? 0);
+
+  static int? _intOrNull(dynamic value) {
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value.trim());
+    return null;
+  }
 }

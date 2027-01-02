@@ -15,6 +15,7 @@ class FantasyManagerModel {
   final double teamValue;
   final List<LeagueModel> classicLeagues;
   final List<LeagueModel> globalLeagues;
+  final List<LeagueModel> allClassicLeagues;
   final List<CupMatchModel> cupMatches;
 
   FantasyManagerModel({
@@ -31,10 +32,14 @@ class FantasyManagerModel {
     required this.teamValue,
     required this.classicLeagues,
     required this.globalLeagues,
+    List<LeagueModel>? allClassicLeagues,
     required this.cupMatches,
-  });
+  }) : allClassicLeagues = List.unmodifiable(
+         allClassicLeagues ?? [...classicLeagues, ...globalLeagues],
+       );
 
   factory FantasyManagerModel.fromJson(Map<String, dynamic> json) {
+    final rawClassic = json['leagues']['classic'] as List;
     return FantasyManagerModel(
       id: json['id'],
       teamName: json['name'],
@@ -47,17 +52,22 @@ class FantasyManagerModel {
       enteredEvents: List<int>.from(json['entered_events']),
       bank: (json['last_deadline_bank'] ?? 0) / 10.0,
       teamValue: (json['last_deadline_value'] ?? 0) / 10.0,
-      classicLeagues: (json['leagues']['classic'] as List)
-          .where((i) => i['league_type'] == 'x')
-          .map((i) => LeagueModel.fromJson(i))
-          .toList(),
-      globalLeagues: (json['leagues']['classic'] as List)
-          .where((i) => i['league_type'] == 's')
-          .map((i) => LeagueModel.fromJson(i))
-          .toList(),
-      cupMatches: (json['leagues']['cup_matches'] as List)
-          .map((i) => CupMatchModel.fromJson(i, json['id']))
-          .toList(),
+      classicLeagues:
+          rawClassic
+              .where((i) => i['league_type'] == 'x')
+              .map((i) => LeagueModel.fromJson(i))
+              .toList(),
+      globalLeagues:
+          rawClassic
+              .where((i) => i['league_type'] == 's')
+              .map((i) => LeagueModel.fromJson(i))
+              .toList(),
+      allClassicLeagues:
+          rawClassic.map((i) => LeagueModel.fromJson(i)).toList(),
+      cupMatches:
+          (json['leagues']['cup_matches'] as List)
+              .map((i) => CupMatchModel.fromJson(i, json['id']))
+              .toList(),
     );
   }
 
@@ -93,4 +103,5 @@ class FantasyManagerModel {
     }
     return overallRank.toString();
   }
+
 }

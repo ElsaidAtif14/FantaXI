@@ -24,6 +24,9 @@ import 'package:fantasy/features/matches/domain/repositories/match_details_repos
 import 'package:fantasy/features/matches/presentation/cubit/match_details_cubit.dart';
 import 'package:fantasy/features/matches/domain/repositories/matches_repository.dart';
 import 'package:fantasy/features/matches/presentation/cubit/matches_cubit.dart';
+import 'package:fantasy/features/home/domain/repositories/home_repository.dart';
+import 'package:fantasy/features/home/data/repositories/home_repository_impl.dart';
+import 'package:fantasy/features/home/presentation/cubit/home_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -53,6 +56,7 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<MatchDetailsRepository>(
     () => MatchDetailsRepositoryImpl(sl()),
   );
+  sl.registerLazySingleton<HomeRepository>(() => HomeRepositoryImpl(sl()));
 
   // Cubits (factory — new instance per page)
   sl.registerFactory<ManagerCubit>(() => ManagerCubit(sl()));
@@ -62,4 +66,13 @@ Future<void> initDependencies() async {
   sl.registerFactory<BootstrapCubit>(() => BootstrapCubit(sl()));
   sl.registerFactory<MatchesCubit>(() => MatchesCubit(sl(), sl()));
   sl.registerFactory<MatchDetailsCubit>(() => MatchDetailsCubit(sl()));
+  sl.registerFactory<HomeCubit>(
+    () => HomeCubit(
+      managerRepository: sl(),
+      bootstrapRepository: sl(),
+      picksRepository: sl(),
+      playerEventHistoryRepository: sl(),
+      homeRepository: sl(),
+    ),
+  );
 }

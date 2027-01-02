@@ -28,7 +28,7 @@ class PointsColumn extends StatelessWidget {
           children: [
             Text(
               _formatPoints(manager.totalPoints),
-              style:  TextStyle(
+              style: TextStyle(
                 color: context.appColors.lineupText,
                 fontSize: 28,
                 fontWeight: FontWeight.w800,
@@ -37,7 +37,7 @@ class PointsColumn extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-             Text(
+            Text(
               'PTS',
               style: TextStyle(
                 color: context.appColors.lineupTextSecondary,

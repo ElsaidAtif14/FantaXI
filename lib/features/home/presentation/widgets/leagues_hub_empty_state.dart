@@ -9,13 +9,13 @@ class LeaguesHubEmptyState extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 34),
     child: Column(
       children: [
-         Icon(
+        Icon(
           Icons.search_off_rounded,
           color: context.appColors.lineupTextSecondary,
           size: 28,
         ),
         const SizedBox(height: 8),
-         Text(
+        Text(
           'No leagues match this search.',
           style: TextStyle(color: context.appColors.lineupTextSecondary),
         ),

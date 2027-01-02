@@ -2,23 +2,21 @@ import 'package:fantasy/core/constants/app_constants.dart';
 import 'package:fantasy/core/router/app_router.dart';
 import 'package:fantasy/core/theme/app_theme_colors.dart';
 import 'package:fantasy/core/theme/theme_cubit.dart';
+import 'package:fantasy/features/home/presentation/cubit/home_cubit.dart';
+import 'package:fantasy/features/home/presentation/cubit/home_state.dart';
+import 'package:fantasy/features/home/presentation/theme/home_theme.dart';
+import 'package:fantasy/features/home/presentation/widgets/home_captain_spotlight_section.dart';
 import 'package:fantasy/features/home/presentation/widgets/home_feedback.dart';
+import 'package:fantasy/features/home/presentation/widgets/home_gameweek_progress_section.dart';
+import 'package:fantasy/features/home/presentation/widgets/home_global_national_leagues_section.dart';
+import 'package:fantasy/features/home/presentation/widgets/home_hero_section.dart';
+import 'package:fantasy/features/home/presentation/widgets/home_private_leagues_section.dart';
 import 'package:fantasy/features/home/presentation/widgets/theme_mode_selector.dart';
-import 'package:fantasy/shared/widgets/custom_app_bar.dart';
-import 'package:fantasy/features/home/presentation/widgets/leagues_hub_content.dart';
-import 'package:fantasy/features/home/presentation/widgets/home_manager_card.dart';
-import 'package:fantasy/features/home/presentation/widgets/home_mvp_spotlight_card.dart';
-import 'package:fantasy/features/home/presentation/widgets/home_progress_card.dart';
-import 'package:fantasy/features/home/presentation/widgets/home_stats_grid.dart';
-import 'package:fantasy/features/bootstrap/presentation/cubit/bootstrap_cubit.dart';
 import 'package:fantasy/features/manager/data/models/fantasy_manager_model.dart';
-import 'package:fantasy/features/manager/presentation/cubit/manager_cubit.dart';
-import 'package:fantasy/features/picks/presentation/cubit/picks_cubit.dart';
-import 'package:fantasy/shared/widgets/app_navigation_dock.dart';
-import 'package:fantasy/shared/widgets/app_snack_bar.dart';
 import 'package:fantasy/shared/cubit/dock_cubit.dart';
+import 'package:fantasy/shared/widgets/app_navigation_dock.dart';
+import 'package:fantasy/shared/widgets/custom_app_bar.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,13 +26,11 @@ class HomeBody extends StatefulWidget {
   const HomeBody({
     super.key,
     this.managerId,
-    this.onRefreshManager,
     this.isEntryIdLoading = false,
     this.entryIdError,
   });
 
   final int? managerId;
-  final ValueChanged<int>? onRefreshManager;
   final bool isEntryIdLoading;
   final String? entryIdError;
 
@@ -76,17 +72,22 @@ class _HomeBodyState extends State<HomeBody> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ManagerCubit, ManagerState>(
+    return BlocBuilder<HomeCubit, HomeState>(
       builder: (context, state) {
+        final palette = HomeTheme.paletteOf(context);
         final hasManagerId = widget.managerId != null && widget.managerId! > 0;
+        final managerSection = state.manager;
+        final manager = managerSection.data;
         final managerLoading =
             widget.isEntryIdLoading ||
-            state is ManagerLoading ||
-            (state is ManagerInitial && hasManagerId);
+            (hasManagerId &&
+                manager == null &&
+                (managerSection.status == HomeSectionStatus.idle ||
+                    managerSection.status == HomeSectionStatus.loading));
 
         return Scaffold(
           extendBody: true,
-          backgroundColor: context.appColors.marketBackground,
+          backgroundColor: palette.canvas,
           appBar: CustomAppBar(
             title: 'Home',
             onSettingsTap:
@@ -97,13 +98,13 @@ class _HomeBodyState extends State<HomeBody> {
           body: DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [
-                  context.appColors.marketBackground,
-                  context.appColors.marketBackground,
-                  Color(0xFF161B2E),
-                ],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
+                colors: [
+                  palette.canvas,
+                  Color.lerp(palette.canvas, palette.deepSurface, .45)!,
+                  palette.canvas,
+                ],
               ),
             ),
             child: CustomScrollView(
@@ -115,36 +116,103 @@ class _HomeBodyState extends State<HomeBody> {
                     sliver: SliverToBoxAdapter(
                       child: Skeletonizer(
                         enabled: true,
-                        child: IgnorePointer(
-                          child: _HomeLoadingContent(
-                            manager: FantasyManagerModel.dummy(),
-                          ),
+                        child: const IgnorePointer(
+                          child: _HomeLoadingContent(),
                         ),
                       ),
                     ),
                   )
-                else if (state is ManagerLoaded)
+                else if (manager != null)
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                     sliver: SliverList(
                       delegate: SliverChildListDelegate([
-                        HomeManagerCard(
-                          manager: state.manager,
+                        HomeHeroSection(
+                          manager: manager,
+                          gameweek: state.gameweek ?? manager.currentEvent,
+                          eventPoints: _resolvedEventPoints(state, manager),
+                          isLive: state.hasLiveFixtures,
+                          isLiveKnown: state.fixtures.data != null,
+                          isRefreshing:
+                              state.isRefreshing || managerSection.isRefreshing,
+                          isStale: managerSection.isStale,
+                          refreshError:
+                              managerSection.refreshError ?? state.refreshError,
                           onRefresh:
-                              () => widget.onRefreshManager?.call(
-                                state.manager.id,
+                              () => _retryOrRefresh(
+                                context,
+                                () => context.read<HomeCubit>().refreshAll(),
                               ),
-                          onShare:
-                              () => _copyManagerSummary(context, state.manager),
+                          onManagerTap:
+                              () => _showSettings(
+                                context,
+                                hasManagerId: hasManagerId,
+                              ),
                         ),
                         const SizedBox(height: 12),
-                        HomeStatsGrid(manager: state.manager),
+                        HomeGameweekProgressSection(
+                          state: state,
+                          onRetryPicks:
+                              () =>
+                                  _retrySection(context, HomeSectionKind.picks),
+                          onRetryStats:
+                              () =>
+                                  _retrySection(context, HomeSectionKind.stats),
+                          onRetryFixtures:
+                              () => _retrySection(
+                                context,
+                                HomeSectionKind.fixtures,
+                              ),
+                          onRetryBootstrap:
+                              () => _retrySection(
+                                context,
+                                HomeSectionKind.bootstrap,
+                              ),
+                          onRetryManager:
+                              () => _retrySection(
+                                context,
+                                HomeSectionKind.manager,
+                              ),
+                        ),
                         const SizedBox(height: 12),
-                        HomeProgressCard(manager: state.manager),
-                        const SizedBox(height: 14),
-                        _buildMvpSpotlight(context, state.manager),
-                        const SizedBox(height: 22),
-                        LeaguesHubContent(manager: state.manager),
+                        HomeCaptainSpotlightSection(
+                          state: state,
+                          onRetryPicks:
+                              () =>
+                                  _retrySection(context, HomeSectionKind.picks),
+                          onRetryStats:
+                              () =>
+                                  _retrySection(context, HomeSectionKind.stats),
+                          onRetryBootstrap:
+                              () => _retrySection(
+                                context,
+                                HomeSectionKind.bootstrap,
+                              ),
+                          onRetryManager:
+                              () => _retrySection(
+                                context,
+                                HomeSectionKind.manager,
+                              ),
+                        ),
+                        const SizedBox(height: 18),
+                        HomePrivateLeaguesSection(
+                          state: state,
+                          onRetryLeagues:
+                              () => _retrySection(
+                                context,
+                                HomeSectionKind.leagues,
+                              ),
+                        ),
+                        const SizedBox(height: 18),
+                        HomeGlobalNationalLeaguesSection(
+                          state: state,
+                          managerPoints: manager.totalPoints,
+                          onRetryLeagues:
+                              () => _retrySection(
+                                context,
+                                HomeSectionKind.leagues,
+                              ),
+                        ),
                         const SizedBox(height: 40),
                       ]),
                     ),
@@ -161,18 +229,21 @@ class _HomeBodyState extends State<HomeBody> {
                           () => _showSettings(context, hasManagerId: false),
                     ),
                   )
-                else if (state is ManagerError)
+                else if (managerSection.status == HomeSectionStatus.error)
                   SliverFillRemaining(
                     hasScrollBody: false,
                     child: HomeFeedback(
                       icon: Icons.cloud_off_rounded,
                       title: 'Could not load your manager',
-                      message: state.message,
+                      message:
+                          managerSection.error ??
+                          'Manager data is unavailable.',
                       actionLabel: 'Try again',
                       onAction:
                           hasManagerId
-                              ? () => context.read<ManagerCubit>().loadManager(
-                                widget.managerId!,
+                              ? () => _retrySection(
+                                context,
+                                HomeSectionKind.manager,
                               )
                               : null,
                       secondaryActionLabel: 'Change Manager ID',
@@ -201,7 +272,7 @@ class _HomeBodyState extends State<HomeBody> {
                     hasScrollBody: false,
                     child: Center(
                       child: CircularProgressIndicator(
-                        color: context.appColors.lineupMint,
+                        color: palette.primaryPurple,
                         strokeWidth: 2,
                       ),
                     ),
@@ -214,142 +285,144 @@ class _HomeBodyState extends State<HomeBody> {
     );
   }
 
+  int _resolvedEventPoints(HomeState state, FantasyManagerModel manager) {
+    final picks = state.picks.data;
+    final gameweek = state.gameweek;
+    if (picks != null && gameweek != null && picks.stats.event == gameweek) {
+      return picks.stats.points;
+    }
+    return manager.eventPoints;
+  }
+
+  void _retryOrRefresh(BuildContext context, VoidCallback action) {
+    action();
+  }
+
+  void _retrySection(BuildContext context, HomeSectionKind section) {
+    // Errors are handled by HomeCubit and surfaced inside the owning section.
+    context.read<HomeCubit>().retry(section);
+  }
+
   void _showSettings(BuildContext context, {required bool hasManagerId}) {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
+      elevation: 0,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder:
           (sheetContext) => BlocBuilder<ThemeCubit, ThemeMode>(
             builder:
-                (sheetContext, themeMode) => Container(
-                  decoration: BoxDecoration(
+                (sheetContext, themeMode) => SizedBox(
+                  width: double.infinity,
+                  child: Material(
+                    key: const Key('home_settings_sheet_surface'),
                     color: sheetContext.appColors.lineupSurface,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(24),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(24),
+                      ),
                     ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ThemeModeSelector(
-                          selectedMode: themeMode,
-                          onChanged: (mode) {
-                            sheetContext.read<ThemeCubit>().setThemeMode(mode);
-                          },
-                        ),
-                        const SizedBox(height: 16),
-                        Divider(color: sheetContext.appColors.outline),
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(
-                            Icons.person_outline_rounded,
-                            color: sheetContext.appColors.lineupLavender,
-                          ),
-                          title: Text(
-                            hasManagerId
-                                ? 'Change Manager ID'
-                                : 'Set Manager ID',
-                            style: TextStyle(
-                              color: sheetContext.appColors.lineupText,
+                    clipBehavior: Clip.antiAlias,
+                    child: SafeArea(
+                      top: false,
+                      child: SingleChildScrollView(
+                        key: const Key('home_settings_sheet_scroll'),
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ThemeModeSelector(
+                              selectedMode: themeMode,
+                              onChanged: (mode) {
+                                sheetContext.read<ThemeCubit>().setThemeMode(
+                                  mode,
+                                );
+                              },
                             ),
-                          ),
-                          onTap: () async {
-                            Navigator.of(sheetContext).pop();
+                            const SizedBox(height: 16),
+                            Divider(color: sheetContext.appColors.outline),
+                            ListTile(
+                              key: const Key('home_settings_change_manager'),
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(
+                                Icons.person_outline_rounded,
+                                color: sheetContext.appColors.lineupLavender,
+                              ),
+                              title: Text(
+                                hasManagerId
+                                    ? 'Change Manager ID'
+                                    : 'Set Manager ID',
+                                style: TextStyle(
+                                  color: sheetContext.appColors.lineupText,
+                                ),
+                              ),
+                              subtitle: Text(
+                                hasManagerId
+                                    ? 'Sign out of this manager and enter another ID'
+                                    : 'Connect your FPL manager ID',
+                                style: TextStyle(
+                                  color:
+                                      sheetContext
+                                          .appColors
+                                          .lineupTextSecondary,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              onTap: () async {
+                                Navigator.of(sheetContext).pop();
 
-                            final prefs = await SharedPreferences.getInstance();
-                            await prefs.remove(AppConstants.entryIdKey);
+                                final prefs =
+                                    await SharedPreferences.getInstance();
+                                await prefs.remove(AppConstants.entryIdKey);
 
-                            if (context.mounted) {
-                              context.go(AppRouter.onboarding);
-                            }
-                          },
+                                if (context.mounted) {
+                                  context.go(AppRouter.onboarding);
+                                }
+                              },
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
           ),
     );
   }
-
-  Widget _buildMvpSpotlight(BuildContext context, FantasyManagerModel manager) {
-    return BlocBuilder<BootstrapCubit, BootstrapState>(
-      builder: (context, bootstrapState) {
-        return BlocBuilder<PicksCubit, PicksState>(
-          builder: (context, picksState) {
-            final errorMessage =
-                picksState is PicksError
-                    ? 'Manager picks are unavailable'
-                    : bootstrapState is BootstrapError
-                    ? 'Player data is unavailable'
-                    : null;
-            final isLoading =
-                picksState is PicksInitial ||
-                picksState is PicksLoading ||
-                bootstrapState is BootstrapInitial ||
-                bootstrapState is BootstrapLoading;
-
-            return HomeMvpSpotlightCard(
-              gameweek: manager.currentEvent,
-              picks: picksState is PicksLoaded ? picksState.picks : null,
-              bootstrap:
-                  bootstrapState is BootstrapLoaded
-                      ? bootstrapState.data
-                      : null,
-              isLoading: isLoading,
-              unavailableMessage: errorMessage,
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Future<void> _copyManagerSummary(
-    BuildContext context,
-    FantasyManagerModel manager,
-  ) async {
-    await Clipboard.setData(
-      ClipboardData(
-        text:
-            '${manager.teamName} — ${manager.fullName} · '
-            'GW${manager.activeGW} · ${manager.totalPoints} pts · '
-            'Rank ${manager.rankFormatted}',
-      ),
-    );
-    if (context.mounted) {
-      AppSnackBar.show(
-        context,
-        'Manager summary copied',
-        type: AppSnackBarType.success,
-      );
-    }
-  }
 }
 
 class _HomeLoadingContent extends StatelessWidget {
-  const _HomeLoadingContent({required this.manager});
-
-  final FantasyManagerModel manager;
+  const _HomeLoadingContent();
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      HomeManagerCard(manager: manager),
-      const SizedBox(height: 12),
-      HomeStatsGrid(manager: manager),
-      const SizedBox(height: 12),
-      HomeProgressCard(manager: manager),
-      const SizedBox(height: 14),
-      HomeMvpSpotlightCard(gameweek: manager.currentEvent, isLoading: true),
-      const SizedBox(height: 22),
-      LeaguesHubContent(manager: manager),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final palette = HomeTheme.paletteOf(context);
+    Widget block(double height, Key key) => Container(
+      key: key,
+      height: height,
+      decoration: BoxDecoration(
+        color: palette.cardSurface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: palette.hairline),
+      ),
+    );
+
+    return Column(
+      children: [
+        block(300, const Key('home_loading_hero')),
+        const SizedBox(height: 12),
+        block(176, const Key('home_loading_progress')),
+        const SizedBox(height: 12),
+        block(96, const Key('home_loading_captain')),
+        const SizedBox(height: 18),
+        block(238, const Key('home_loading_private_leagues')),
+        const SizedBox(height: 18),
+        block(190, const Key('home_loading_global_leagues')),
+      ],
+    );
+  }
 }

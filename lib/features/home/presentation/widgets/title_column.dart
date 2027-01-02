@@ -16,7 +16,7 @@ class TitleColumn extends StatelessWidget {
           manager.teamName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style:  TextStyle(
+          style: TextStyle(
             color: context.appColors.lineupText,
             fontSize: 15,
             fontWeight: FontWeight.w700,
@@ -27,7 +27,7 @@ class TitleColumn extends StatelessWidget {
           manager.fullName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style:  TextStyle(
+          style: TextStyle(
             color: context.appColors.lineupTextSecondary,
             fontSize: 10,
           ),
